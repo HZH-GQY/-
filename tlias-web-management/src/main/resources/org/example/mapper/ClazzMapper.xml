@@ -1,0 +1,45 @@
+<!--定义Mapper映射文件的约束和基本结构-->
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.example.mapper.ClazzMapper">
+    <insert id="insert">
+        INSERT INTO clazz(name,room,begin_date,end_date,master_id,subject,create_time,update_time) VALUES (#{name},#{room},#{beginDate},#{endDate},#{masterId},#{subject},#{createTime},#{updateTime});
+    </insert>
+    <update id="updateById">
+        update clazz
+        <set>
+            <if test="id != null and id != ''">id = #{id},</if>
+            <if test="name != null and name != ''">name = #{name},</if>
+            <if test="room != null and room != ''">room = #{room},</if>
+            <if test="beginDate != null">begin_date = #{beginDate},</if>
+            <if test="endDate != null ">end_date = #{endDate},</if>
+            <if test="masterId != null">master_id = #{masterId},</if>
+            <if test="subject != null">subject = #{subject},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </set>
+        where id = #{id}
+    </update>
+
+
+    <select id="list" resultType="org.example.pojo.Clazz">
+        select c.*,e.name masterName from clazz c left join emp e on c.master_id = e.id
+        <where>
+            <if test="name != null and name != ''" >
+                c.name like concat('%',#{name},'%')
+            </if>
+            <if test="begin != null and end != null">
+                and c.end_date between #{begin} and #{end}
+            </if>
+        </where>
+        order by c.update_time
+    </select>
+    <select id="countByClazzId" resultType="java.lang.Integer">
+        select count(s.id) as num
+        from clazz c
+                 left join student s on s.clazz_id = c.id
+        where c.id = #{id};
+    </select>
+
+
+</mapper>

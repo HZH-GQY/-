@@ -1,0 +1,86 @@
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.example.mapper.StudentMapper">
+    <insert id="insert">
+        insert into student(name, no, gender, phone, id_card, is_college, address, degree, graduation_date, clazz_id,create_time,update_time)
+        values (#{name},#{no},#{gender},#{phone},#{idCard},#{isCollege},#{address},#{degree},#{graduationDate},#{clazzId},#{createTime},#{updateTime})
+    </insert>
+
+    <update id="updateById">
+        update student
+        <set>
+            <if test="id != null and id != '' ">id =#{id},</if>
+            <if test="name != null and name != '' ">name =#{name},</if>
+            <if test="no != null and no != '' ">no = #{no},</if>
+            <if test="gender != null">gender = #{gender},</if>
+            <if test="phone != null and phone != '' ">phone = #{phone},</if>
+            <if test="degree != null">degree = #{degree},</if>
+            <if test="idCard != null">id_card = #{idCard},</if>
+            <if test="isCollege != null">is_college = #{isCollege},</if>
+            <if test="address != null and address != ''">address = #{address},</if>
+            <if test="graduationDate != null">graduation_date = #{graduationDate},</if>
+            <if test="clazzId != null ">clazz_id = #{clazzId},</if>
+            <if test="violationCount != null ">violation_count = #{violationCount},</if>
+            <if test="violationScore != null ">violation_score = #{violationScore},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </set>
+        where id = #{id}
+    </update>
+
+    <update id="updateViolation">
+         update student set violation_score = violation_score + #{score} ,update_time = now(),
+         <if test="score != 0"> violation_count = violation_count + 1</if>
+                        where id = #{id}
+    </update>
+
+    <delete id="deleteById">
+        delete from student where id in
+        <foreach collection="ids" item="id" separator="," open="(" close=")">
+            #{id}
+        </foreach>
+    </delete>
+
+
+    <select id="page" resultType="org.example.pojo.Student">
+        select s.*,c.name clazzName from student s left join clazz c on s.clazz_id = c.id
+        <where>
+            <if test="name != null and name != ''">
+                s.name like concat('%',#{name},'%')
+            </if>
+            <if test="degree != null">
+                and s.degree = #{degree}
+            </if>
+            <if test="clazzId != null">
+                and s.clazz_id = #{clazzId}
+            </if>
+        </where>
+    </select>
+
+    <select id="findById" resultType="org.example.pojo.Student">
+        select id, name, no, gender, phone, id_card, is_college, address, degree, graduation_date, clazz_id, violation_count, violation_score, create_time, update_time from student where id = #{id}
+    </select>
+    <select id="countStudentClazzData" resultType="java.util.Map">
+        select
+            (case clazz_id when 1 then'JavaEE就业163期'
+                           when 2 then '前端就业90期'
+                           when 3 then 'JavaEE就业165期'
+                           when 4 then 'JavaEE就业166期'
+                           when 5 then '大数据就业58期'
+                           when 9 then 'JavaEE就业4期'
+                            else '其他' end ) clazz,
+            count(*)num
+        from student group by clazz_id order by num
+    </select>
+    <select id="countStudentDegreeDate" resultType="java.util.Map">
+        select
+            (case degree when 1 then '初中'
+                         when 2 then '高中'
+                         when 3 then '大专'
+                         when 4 then '本科'
+                         when 5 then '硕士'
+                         when 6 then '博士'
+                            else '其他' end ) name,
+            count(*) value from student group by degree order by degree
+    </select>
+</mapper>
